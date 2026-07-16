@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>React 3 Page App</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      background: #f7f8fa;
+      color: #333;
+    }
+    header {
+      background-color: #4a90e2;
+      padding: 20px;
+      color: white;
+      font-size: 1.5rem;
+      text-align: center;
+    }
+    nav {
+      background: #dbe9ff;
+      padding: 10px;
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    nav a {
+      color: #4a90e2;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 1.1rem;
+      padding: 6px 12px;
+      border-radius: 5px;
+    }
+    nav a.active {
+      background-color: #4a90e2;
+      color: white;
+    }
+    main {
+      max-width: 900px;
+      margin: 30px auto;
+      background: white;
+      padding: 30px;
+      border-radius: 8px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    }
+    button {
+      background-color: #4a90e2;
+      border: none;
+      color: white;
+      padding: 10px 16px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 1rem;
+      margin-top: 10px;
+    }
+    button:disabled {
+      background-color: #a3c0f3;
+      cursor: not-allowed;
+    }
+    .response-box {
+      margin-top: 15px;
+      padding: 10px;
+      background: #eef5ff;
+      border-radius: 5px;
+      font-family: monospace;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <!-- React, ReactDOM, React Router from CDN -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-router-dom@6/umd/react-router-dom.development.js"></script>
+  <script>
+    const { BrowserRouter, Routes, Route, NavLink, useNavigate } = ReactRouterDOM;
+    const { useState, useEffect } = React;
+
+    function Header() {
+      return (
+        <header>React Multi-Page App</header>
+      );
+    }
+
+    function Navigation() {
+      return (
+        <nav>
+          <NavLink to="/" end className={({isActive}) => isActive ? "active" : ""}>Home</NavLink>
+          <NavLink to="/about" className={({isActive}) => isActive ? "active" : ""}>About</NavLink>
+          <NavLink to="/contact" className={({isActive}) => isActive ? "active" : ""}>Contact</NavLink>
+        </nav>
+      );
+    }
+
+    function Home() {
+      const [response, setResponse] = useState(null);
+      const [loading, setLoading] = useState(false);
+
+      async function fetchMessage() {
+        setLoading(true);
+        setResponse(null);
+        try {
+          const res = await fetch('http://localhost:5000/api/message');
+          if(!res.ok) throw new Error('Network response was not ok');
+          const data = await res.json();
+          setResponse(JSON.stringify(data, null, 2));
+        } catch (err) {
+          setResponse('Error: ' + err.message);
+        } finally {
+          setLoading(false);
+        }
+      }
+
+      return (
+        <main>
+          <h2>Home Page</h2>
+          <p>This page fetches a welcome message from the Python backend:</p>
+          <button onClick={fetchMessage} disabled={loading}>{loading ? 'Loading...' : 'Fetch Message'}</button>
+          {response && <pre className="response-box">{response}</pre>}
+        </main>
+      );
+    }
+
+    function About() {
+      const [response, setResponse] = useState(null);
+      const [loading, setLoading] = useState(false);
+
+      async function fetchInfo() {
+        setLoading(true);
+        setResponse(null);
+        try {
+          const res = await fetch('http://localhost:8081/api/cppinfo');
+          if(!res.ok) throw new Error('Network response was not ok');
+          const data = await res.json();
+          setResponse(JSON.stringify(data, null, 2));
+        } catch (err) {
+          setResponse('Error: ' + err.message);
+        } finally {
+          setLoading(false);
+        }
+      }
+
+      return (
+        <main>
+          <h2>About Page</h2>
+          <p>This page fetches info from the C++ backend server:</p>
+          <button onClick={fetchInfo} disabled={loading}>{loading ? 'Loading...' : 'Fetch C++ Info'}</button>
+          {response && <pre className="response-box">{response}</pre>}
+        </main>
+      );
+    }
+
+    function Contact() {
+      const [response, setResponse] = useState(null);
+      const [loading, setLoading] = useState(false);
+
+      async function fetchContact() {
+        setLoading(true);
+        setResponse(null);
+        try {
+          const res = await fetch('http://localhost:8082/api/cinfo');
+          if(!res.ok) throw new Error('Network response was not ok');
+          const data = await res.json();
+          setResponse(JSON.stringify(data, null, 2));
+        } catch (err) {
+          setResponse('Error: ' + err.message);
+        } finally {
+          setLoading(false);
+        }
+      }
+
+      return (
+        <main>
+          <h2>Contact Page</h2>
+          <p>This page fetches info from the C backend server:</p>
+          <button onClick={fetchContact} disabled={loading}>{loading ? 'Loading...' : 'Fetch C Info'}</button>
+          {response && <pre className="response-box">{response}</pre>}
+        </main>
+      );
+    }
+
+    function App() {
+      return (
+        <BrowserRouter>
+          <Header />
+          <Navigation />
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/contact" element={<Contact />} />
+          </Routes>
+        </BrowserRouter>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
+

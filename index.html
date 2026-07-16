@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <title>Shop</title>
+</head>
+<body>
+  <header><h1>My Shop</h1></header>
+  <main>
+    {% for item in products %}
+      <div class="product">
+        <h3>{{ item.name }}</h3>
+        <p>${{ item.price }}</p>
+        <button onclick="addToCart({{ item|tojson }})">Add to Cart</button>
+      </div>
+    {% endfor %}
+    <a href="/cart">Go to Cart</a>
+  </main>
+  <script>
+    async function addToCart(product) {
+      await fetch('/add_to_cart', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(product)
+      });
+      alert(product.name + ' added to cart!');
+    }
+  </script>
+</body>
+</html>
